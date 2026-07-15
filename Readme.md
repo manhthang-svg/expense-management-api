@@ -1,25 +1,54 @@
-# Expense Calendar API
 
-Backend Spring Boot cho website quản lý chi tiêu cá nhân theo lịch. API không yêu cầu đăng nhập.
+### REFRESH TOKEN:
++, logic create refreshtoken function: 
 
-## Chạy backend
+- Step 1 : find user to set refreshtoken
 
-1. Điền tài khoản MySQL trong `src/main/resources/application-local.example.yml`. File này được import tự động cho dự án cá nhân.
-2. Database `expense-management` sẽ được tạo tự động nếu chưa tồn tại.
-3. Chạy:
+- Step 2 : Set time out
 
-```powershell
-.\mvnw.cmd spring-boot:run
+- Step 3 : set key for refreshtoken( it can be UUID string )
+
+- Step 4 : save to db
+### ROTATE REFRESHTOKEN
+
 ```
+Client gọi /auth/refresh-token
+↓
+Server lấy refreshToken từ cookie
+↓
+Tìm token trong DB
+↓
+Check token tồn tại + chưa hết hạn
+↓
+Xóa token cũ
+↓
+Tạo accessToken mới
+↓
+Tạo refreshToken mới
+↓
+Set refreshToken mới vào cookie
+↓
+Trả accessToken mới về FE
+```
+### Flow login
+- step 1: client gửi username,password 
+- step 2 : Authentication Filter nhận request 
+- step 3 : Gọi đến authenticationManager và tạo đối tượng UsernamePasswordAuthenticationToken sau đó chuyển cho AuthenticationProvider. Tại đây , authenticationProvider gọi đến DaoAuthenticationProvider sẽ dùng hàm loadByUsername để xác thực người dùng, nếu đúng lưu thông tin vào security context , nếu sai ném ra exception
+- step 4 : Load extraClaims gồm role và permission thông qua userdetails 
+- step 5 : Tạo access token dựa trên extra claims và user
+- step 6 : Tạo refresh token dựa trên user
+- step 7 : Gửi raw refresh token vào HttpOnly Secure Cookie
 
-Backend mặc định chạy tại `http://localhost:8080`. Flyway tự tạo bảng `expenses` khi khởi động.
 
-## API chi tiêu
 
-- `GET /api/expenses?startDate=2026-07-01&endDate=2026-07-31`
-- `GET /api/expenses/summary?startDate=2026-07-01&endDate=2026-07-31`
-- `POST /api/expenses`
-- `PUT /api/expenses/{id}`
-- `DELETE /api/expenses/{id}`
+### Note:
+- những phần đang thiếu của dự án :
++ , không có rate limiting khi đăng nhập => có thể cải thiện bằng redis đếm số lần ip falese
+- note :
+  +, we should only put @Mappedby in the inverseside if we need to inverse access
+  +, example : we need to know user from refreshtoken but dont need to know refresh token from user
+- in a transaction , the insert command always be processed at first, regardless the delete command placed before insert command, at thís point the delete command will be púh to a queue. If you want to force delete command run , you must use repository.flush,ex : refreshRepository.flush directly below the delete command
+- delete command always need @Transactional at service, otherwise, spring will warn entitymanager blabla
 
-Swagger UI: `http://localhost:8080/swagger-ui.html`.
+
+
