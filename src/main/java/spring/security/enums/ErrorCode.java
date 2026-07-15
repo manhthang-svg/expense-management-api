@@ -14,6 +14,9 @@ public enum ErrorCode {
     REFRESTOKEN_EXPIRED("AUTH_004","Token của bạn đã hết hạn",HttpStatus.UNAUTHORIZED),
     REFRESHTOKEN_NOT_FOUND("AUTH_005","Không tìm thấy refresh token",HttpStatus.UNAUTHORIZED),
     INVALID_REFRESH_TOKEN("AUTH_006","Refresh token không hợp lệ",HttpStatus.UNAUTHORIZED),
+    EXPENSE_NOT_FOUND("EXPENSE_001", "Không tìm thấy khoản chi", HttpStatus.NOT_FOUND),
+    INVALID_DATE_RANGE("EXPENSE_002", "Khoảng ngày không hợp lệ", HttpStatus.BAD_REQUEST),
+    CATEGORY_NOT_FOUND("CATEGORY_001", "Không tìm thấy danh mục", HttpStatus.NOT_FOUND),
     UNCATEGORIZED_EXCEPTION("SYS_999", "Lỗi hệ thống nội bộ, vui lòng thử lại sau", HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final String code;

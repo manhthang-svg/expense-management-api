@@ -1,0 +1,19 @@
+package spring.security.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+
+@Data
+public class ExpenseCategoryRequest {
+    @NotBlank(message = "Tên danh mục không được để trống")
+    @Size(max = 50, message = "Tên danh mục không được vượt quá 50 ký tự")
+    private String name;
+
+    @Size(max = 16, message = "Biểu tượng không hợp lệ")
+    private String icon;
+
+    @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "Màu sắc phải có dạng #RRGGBB")
+    private String color;
+}

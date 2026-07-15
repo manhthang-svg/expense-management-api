@@ -1,0 +1,72 @@
+package spring.security.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import spring.security.dto.request.ExpenseCategoryRequest;
+import spring.security.dto.response.ExpenseCategoryResponse;
+import spring.security.entity.ExpenseCategory;
+import spring.security.enums.ErrorCode;
+import spring.security.exceptions.AppException;
+import spring.security.repository.ExpenseCategoryRepository;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class ExpenseCategoryService {
+    private final ExpenseCategoryRepository categoryRepository;
+
+    @Transactional(readOnly = true)
+    public List<ExpenseCategoryResponse> getAll() {
+        return categoryRepository.findAllByDeletedFalseOrderByNameAsc().stream().map(this::toResponse).toList();
+    }
+
+    @Transactional
+    public ExpenseCategoryResponse create(ExpenseCategoryRequest request) {
+        ExpenseCategory category = ExpenseCategory.builder()
+                .name(request.getName().trim())
+                .icon(normalizeIcon(request.getIcon()))
+                .color(normalizeColor(request.getColor()))
+                .build();
+        return toResponse(categoryRepository.save(category));
+    }
+
+    @Transactional
+    public ExpenseCategoryResponse update(Long id, ExpenseCategoryRequest request) {
+        ExpenseCategory category = findActive(id);
+        category.setName(request.getName().trim());
+        category.setIcon(normalizeIcon(request.getIcon()));
+        category.setColor(normalizeColor(request.getColor()));
+        return toResponse(categoryRepository.save(category));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        ExpenseCategory category = findActive(id);
+        category.setDeleted(true);
+        categoryRepository.save(category);
+    }
+
+    public ExpenseCategory findActive(Long id) {
+        return categoryRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_FOUND));
+    }
+
+    private String normalizeIcon(String icon) {
+        return icon == null || icon.isBlank() ? "✨" : icon.trim();
+    }
+
+    private String normalizeColor(String color) {
+        return color == null || color.isBlank() ? "#1F6B45" : color.toUpperCase();
+    }
+
+    public ExpenseCategoryResponse toResponse(ExpenseCategory category) {
+        return ExpenseCategoryResponse.builder()
+                .id(category.getId())
+                .name(category.getName())
+                .icon(category.getIcon())
+                .color(category.getColor())
+                .build();
+    }
+}

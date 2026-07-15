@@ -4,9 +4,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.context.annotation.Profile;
 import spring.security.entity.Users;
 import spring.security.repository.UserRepository;
 @Service
+@Profile("auth")
 public class CustomUserDetailsService implements UserDetailsService {
     private final UserRepository userRepository;
 

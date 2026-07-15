@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.context.annotation.Profile;
 import spring.security.security.user.CustomUserDetails;
 import spring.security.security.user.CustomUserDetailsService;
 
@@ -20,6 +21,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
+@Profile("auth")
 public class JwtUtils {
 
     @Value("${security.jwt.secret-key}")

@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.context.annotation.Profile;
 import org.springframework.transaction.annotation.Transactional;
 import spring.security.entity.RefreshToken;
 import spring.security.entity.Users;
@@ -19,6 +20,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@Profile("auth")
 public class RefreshTokenServiceImpl implements RefreshTokenService {
     @Value("${security.jwt.refreshExpirationMs}")
     private Long refreshTokenExpiration;

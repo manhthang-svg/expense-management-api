@@ -3,6 +3,7 @@ package spring.security.config;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -12,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import spring.security.security.user.CustomUserDetailsService;
 
 @Configuration
+@Profile("auth")
 public class ApplicationConfig {
 
     private final CustomUserDetailsService userDetailsService;

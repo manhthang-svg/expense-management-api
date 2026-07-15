@@ -12,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.context.annotation.Profile;
 import org.springframework.transaction.annotation.Transactional;
 import spring.security.dto.request.LoginRequest;
 import spring.security.dto.request.RegisterRequest;
@@ -38,6 +39,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@Profile("auth")
 @Slf4j
 public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
