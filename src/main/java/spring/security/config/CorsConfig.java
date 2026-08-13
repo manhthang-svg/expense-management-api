@@ -29,6 +29,7 @@ public class CorsConfig {
 
         // 🔹 Cho phép gửi kèm Credentials (ví dụ: Cookie, thông tin xác thực) nếu Frontend cần
         configuration.setAllowCredentials(true);
+        configuration.setAllowPrivateNetwork(true);
 
         // Áp dụng cấu hình này cho tất cả các endpoint (/**) của hệ thống
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
