@@ -13,4 +13,9 @@ public class ExpenseSummaryResponse {
     private LocalDate endDate;
     private BigDecimal total;
     private Map<LocalDate, BigDecimal> dailyTotals;
+    private BigDecimal totalExpense;
+    private BigDecimal totalIncome;
+    private BigDecimal balance;
+    private Map<LocalDate, BigDecimal> dailyExpenseTotals;
+    private Map<LocalDate, BigDecimal> dailyIncomeTotals;
 }

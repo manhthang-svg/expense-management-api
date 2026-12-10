@@ -25,7 +25,7 @@ public class CorsConfig {
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 
         // 🔹 Cho phép gửi các Header nào lên (Bắt buộc phải có Authorization để gửi JWT)
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Cache-Control"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Cache-Control", "ngrok-skip-browser-warning"));
 
         // 🔹 Cho phép gửi kèm Credentials (ví dụ: Cookie, thông tin xác thực) nếu Frontend cần
         configuration.setAllowCredentials(true);

@@ -2,6 +2,7 @@ package spring.security.dto.request;
 
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import spring.security.enums.TransactionType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -15,6 +16,9 @@ public class ExpenseRequest {
     @DecimalMin(value = "0.01", message = "Số tiền phải lớn hơn 0")
     @Digits(integer = 13, fraction = 2, message = "Số tiền không hợp lệ")
     private BigDecimal amount;
+
+    @NotNull(message = "Vui lòng chọn loại giao dịch")
+    private TransactionType type;
 
     @NotNull(message = "Ngày chi tiêu không được để trống")
     private LocalDate expenseDate;

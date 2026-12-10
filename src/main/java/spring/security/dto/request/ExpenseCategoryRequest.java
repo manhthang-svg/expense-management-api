@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import spring.security.enums.TransactionType;
 
 @Data
 public class ExpenseCategoryRequest {
@@ -16,4 +17,7 @@ public class ExpenseCategoryRequest {
 
     @Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "Màu sắc phải có dạng #RRGGBB")
     private String color;
+
+    @jakarta.validation.constraints.NotNull(message = "Vui lòng chọn loại danh mục")
+    private TransactionType type;
 }

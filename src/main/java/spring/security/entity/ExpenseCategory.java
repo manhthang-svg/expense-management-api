@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import spring.security.enums.TransactionType;
 
 import java.time.Instant;
 
@@ -29,6 +30,11 @@ public class ExpenseCategory {
     @Builder.Default
     @Column(nullable = false, length = 7)
     private String color = "#1F6B45";
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "transaction_type", nullable = false, length = 10)
+    private TransactionType type = TransactionType.EXPENSE;
 
     @Builder.Default
     @Column(nullable = false)

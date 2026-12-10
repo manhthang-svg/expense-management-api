@@ -17,6 +17,7 @@ public enum ErrorCode {
     EXPENSE_NOT_FOUND("EXPENSE_001", "Không tìm thấy khoản chi", HttpStatus.NOT_FOUND),
     INVALID_DATE_RANGE("EXPENSE_002", "Khoảng ngày không hợp lệ", HttpStatus.BAD_REQUEST),
     CATEGORY_NOT_FOUND("CATEGORY_001", "Không tìm thấy danh mục", HttpStatus.NOT_FOUND),
+    CATEGORY_TYPE_MISMATCH("CATEGORY_002", "Danh mục không phù hợp với loại giao dịch", HttpStatus.BAD_REQUEST),
     UNCATEGORIZED_EXCEPTION("SYS_999", "Lỗi hệ thống nội bộ, vui lòng thử lại sau", HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final String code;

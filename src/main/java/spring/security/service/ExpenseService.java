@@ -8,6 +8,7 @@ import spring.security.dto.response.ExpenseResponse;
 import spring.security.dto.response.ExpenseSummaryResponse;
 import spring.security.entity.Expense;
 import spring.security.enums.ErrorCode;
+import spring.security.enums.TransactionType;
 import spring.security.exceptions.AppException;
 import spring.security.repository.ExpenseRepository;
 
@@ -36,16 +37,27 @@ public class ExpenseService {
     @Transactional(readOnly = true)
     public ExpenseSummaryResponse getSummary(LocalDate startDate, LocalDate endDate) {
         List<ExpenseResponse> expenses = getExpenses(startDate, endDate);
-        Map<LocalDate, BigDecimal> dailyTotals = new LinkedHashMap<>();
-        expenses.forEach(expense -> dailyTotals.merge(
-                expense.getExpenseDate(), expense.getAmount(), BigDecimal::add));
-        BigDecimal total = dailyTotals.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        Map<LocalDate, BigDecimal> dailyExpenseTotals = new LinkedHashMap<>();
+        Map<LocalDate, BigDecimal> dailyIncomeTotals = new LinkedHashMap<>();
+        expenses.forEach(expense -> {
+            Map<LocalDate, BigDecimal> target = expense.getType() == TransactionType.INCOME
+                    ? dailyIncomeTotals
+                    : dailyExpenseTotals;
+            target.merge(expense.getExpenseDate(), expense.getAmount(), BigDecimal::add);
+        });
+        BigDecimal totalExpense = dailyExpenseTotals.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalIncome = dailyIncomeTotals.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return ExpenseSummaryResponse.builder()
                 .startDate(startDate)
                 .endDate(endDate)
-                .total(total)
-                .dailyTotals(dailyTotals)
+                .total(totalExpense)
+                .dailyTotals(dailyExpenseTotals)
+                .totalExpense(totalExpense)
+                .totalIncome(totalIncome)
+                .balance(totalIncome.subtract(totalExpense))
+                .dailyExpenseTotals(dailyExpenseTotals)
+                .dailyIncomeTotals(dailyIncomeTotals)
                 .build();
     }
 
@@ -54,8 +66,9 @@ public class ExpenseService {
         Expense expense = Expense.builder()
                 .description(request.getDescription().trim())
                 .amount(request.getAmount())
+                .type(request.getType())
                 .expenseDate(request.getExpenseDate())
-                .category(categoryService.findActive(request.getCategoryId()))
+                .category(categoryService.findActive(request.getCategoryId(), request.getType()))
                 .build();
         return toResponse(expenseRepository.save(expense));
     }
@@ -65,8 +78,9 @@ public class ExpenseService {
         Expense expense = findExpense(id);
         expense.setDescription(request.getDescription().trim());
         expense.setAmount(request.getAmount());
+        expense.setType(request.getType());
         expense.setExpenseDate(request.getExpenseDate());
-        expense.setCategory(categoryService.findActive(request.getCategoryId()));
+        expense.setCategory(categoryService.findActive(request.getCategoryId(), request.getType()));
         return toResponse(expenseRepository.save(expense));
     }
 
@@ -93,6 +107,7 @@ public class ExpenseService {
                 .id(expense.getId())
                 .description(expense.getDescription())
                 .amount(expense.getAmount())
+                .type(expense.getType())
                 .expenseDate(expense.getExpenseDate())
                 .category(categoryService.toResponse(expense.getCategory()))
                 .createdAt(expense.getCreatedAt())

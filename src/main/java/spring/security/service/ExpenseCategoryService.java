@@ -7,6 +7,7 @@ import spring.security.dto.request.ExpenseCategoryRequest;
 import spring.security.dto.response.ExpenseCategoryResponse;
 import spring.security.entity.ExpenseCategory;
 import spring.security.enums.ErrorCode;
+import spring.security.enums.TransactionType;
 import spring.security.exceptions.AppException;
 import spring.security.repository.ExpenseCategoryRepository;
 
@@ -28,6 +29,7 @@ public class ExpenseCategoryService {
                 .name(request.getName().trim())
                 .icon(normalizeIcon(request.getIcon()))
                 .color(normalizeColor(request.getColor()))
+                .type(request.getType())
                 .build();
         return toResponse(categoryRepository.save(category));
     }
@@ -38,6 +40,7 @@ public class ExpenseCategoryService {
         category.setName(request.getName().trim());
         category.setIcon(normalizeIcon(request.getIcon()));
         category.setColor(normalizeColor(request.getColor()));
+        category.setType(request.getType());
         return toResponse(categoryRepository.save(category));
     }
 
@@ -51,6 +54,14 @@ public class ExpenseCategoryService {
     public ExpenseCategory findActive(Long id) {
         return categoryRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOT_FOUND));
+    }
+
+    public ExpenseCategory findActive(Long id, TransactionType type) {
+        ExpenseCategory category = findActive(id);
+        if (category.getType() != type) {
+            throw new AppException(ErrorCode.CATEGORY_TYPE_MISMATCH);
+        }
+        return category;
     }
 
     private String normalizeIcon(String icon) {
@@ -67,6 +78,7 @@ public class ExpenseCategoryService {
                 .name(category.getName())
                 .icon(category.getIcon())
                 .color(category.getColor())
+                .type(category.getType())
                 .build();
     }
 }
