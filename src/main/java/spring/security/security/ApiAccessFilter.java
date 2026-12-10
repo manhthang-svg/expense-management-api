@@ -15,8 +15,8 @@ public final class ApiAccessFilter extends OncePerRequestFilter {
     private final byte[] expectedAuthorization;
 
     public ApiAccessFilter(String accessKey) {
-        if (!accessKey.matches("[0-9a-f]{64}")) {
-            throw new IllegalArgumentException("EXPENSE_ACCESS_KEY must be a randomly generated 64-digit lowercase hex key");
+        if (accessKey == null || accessKey.isBlank()) {
+            throw new IllegalArgumentException("EXPENSE_ACCESS_KEY must not be empty");
         }
         expectedAuthorization = ("Bearer " + accessKey).getBytes(StandardCharsets.UTF_8);
     }
