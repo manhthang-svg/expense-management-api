@@ -11,6 +11,7 @@ import spring.security.enums.TransactionType;
 import spring.security.exceptions.AppException;
 import spring.security.repository.ExpenseCategoryRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -30,6 +31,7 @@ public class ExpenseCategoryService {
                 .icon(normalizeIcon(request.getIcon()))
                 .color(normalizeColor(request.getColor()))
                 .type(request.getType())
+                .monthlyBudget(normalizeBudget(request))
                 .build();
         return toResponse(categoryRepository.save(category));
     }
@@ -41,6 +43,7 @@ public class ExpenseCategoryService {
         category.setIcon(normalizeIcon(request.getIcon()));
         category.setColor(normalizeColor(request.getColor()));
         category.setType(request.getType());
+        category.setMonthlyBudget(normalizeBudget(request));
         return toResponse(categoryRepository.save(category));
     }
 
@@ -64,6 +67,15 @@ public class ExpenseCategoryService {
         return category;
     }
 
+    // Budgets only apply to spending categories; 0 or empty clears the limit.
+    private BigDecimal normalizeBudget(ExpenseCategoryRequest request) {
+        BigDecimal budget = request.getMonthlyBudget();
+        if (request.getType() != TransactionType.EXPENSE || budget == null || budget.signum() <= 0) {
+            return null;
+        }
+        return budget;
+    }
+
     private String normalizeIcon(String icon) {
         return icon == null || icon.isBlank() ? "✨" : icon.trim();
     }
@@ -79,6 +91,7 @@ public class ExpenseCategoryService {
                 .icon(category.getIcon())
                 .color(category.getColor())
                 .type(category.getType())
+                .monthlyBudget(category.getMonthlyBudget())
                 .build();
     }
 }

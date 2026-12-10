@@ -1,5 +1,7 @@
 package spring.security.entity;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -35,6 +37,9 @@ public class ExpenseCategory {
     @Enumerated(EnumType.STRING)
     @Column(name = "transaction_type", nullable = false, length = 10)
     private TransactionType type = TransactionType.EXPENSE;
+
+    @Column(name = "monthly_budget", precision = 15, scale = 2)
+    private BigDecimal monthlyBudget;
 
     @Builder.Default
     @Column(nullable = false)

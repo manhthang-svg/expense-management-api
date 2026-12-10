@@ -1,6 +1,9 @@
 package spring.security.dto.request;
 
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
+import java.math.BigDecimal;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -20,4 +23,8 @@ public class ExpenseCategoryRequest {
 
     @jakarta.validation.constraints.NotNull(message = "Vui lòng chọn loại danh mục")
     private TransactionType type;
+
+    @PositiveOrZero(message = "Hạn mức không được âm")
+    @Digits(integer = 13, fraction = 2, message = "Hạn mức không hợp lệ")
+    private BigDecimal monthlyBudget;
 }
